@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI personal trainer — Aymane Snoussi</title>
+  <meta name="description" content="Counts repetitions and checks form from one camera, by learning each person's own range of movement.">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="project-header">
+    <div class="container">
+      <h1>AI personal trainer</h1>
+      <p class="headline">Counts repetitions and checks form from one camera, by adapting to each person.</p>
+      <div class="buttons">
+        <a class="button primary" href="https://github.com/AYMANE-SNOUSSI/ai-personal-trainer">Code and videos <span class="icon out" aria-hidden="true">↗&#xFE0E;</span></a>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="../index.html#projects">← All projects</a>
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#choices">Choices</a>
+      <a href="#limits">Limits</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ===== PROBLEM ===== -->
+    <section id="problem">
+      <h2>The problem</h2>
+      <div class="text">
+        <p>My first version used fixed angles: a repetition started above 150 degrees at the elbow and ended below 110.
+        It worked on one video and failed on the next. On a biceps curl video, it counted 0 repetitions out of 6.</p>
+        <p>The reason: the same straight arm measured 141, 150, 166 or 171 degrees depending on the video. The body, the
+        distance and the camera angle all change the number.</p>
+        <p>The system now learns the range of movement of each person, and places its limits inside it.</p>
+      </div>
+
+      <h3 class="space">One push-up, as my system sees it</h3>
+      <div class="shots">
+        <figure>
+          <img src="../images/pushup-1-top.png" width="640" height="336" loading="lazy" alt="System output: count 3, push-up, top, elbow angle 141.">
+          <figcaption><strong>Top</strong> Count: 3. Elbow angle: 141.</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/pushup-2-descending.png" width="640" height="336" loading="lazy" alt="System output: count 3, push-up, descending, elbow angle 101.">
+          <figcaption><strong>Descending</strong> Count: 3. Elbow angle: 101.</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/pushup-3-bottom.png" width="640" height="336" loading="lazy" alt="System output: count 3, push-up, bottom, elbow angle 74.">
+          <figcaption><strong>Bottom</strong> Count: 3. Elbow angle: 74.</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/pushup-4-counted.png" width="640" height="336" loading="lazy" alt="System output: count 4, push-up, top, elbow angle 142, message: Good rep. That's 4.">
+          <figcaption><strong>Top</strong> Count: 4. Elbow angle: 142. “Good rep. That's 4.”</figcaption>
+        </figure>
+      </div>
+      <p class="muted">Annotated output of my system. Original clip: Ketut Subiyanto, Pexels.</p>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Locate</strong> MediaPipe or YOLOv8 finds the joints of the body in each image.</li>
+        <li><strong>Measure</strong> The system computes the angles, in 3D with MediaPipe.</li>
+        <li><strong>Adapt</strong> It learns the person's range and sets its limits at 30% and 70% of it.</li>
+        <li><strong>Count</strong> A full movement down and up is one repetition.</li>
+        <li><strong>Advise</strong> A fault that lasts gives a short message, never repeated too often.</li>
+      </ol>
+      <p class="text">The counting part is plain Python, separate from the camera and the detector. It has 52 automatic
+      tests, run on artificial skeletons whose angles are known exactly.</p>
+    </section>
+
+    <!-- ===== RESULTS ===== -->
+    <section id="results">
+      <h2>Results</h2>
+      <p class="text">23 repetitions in four videos, all counted correctly.</p>
+      <table>
+        <thead>
+          <tr><th>Exercise</th><th>Counted by the system</th><th>Counted by hand</th><th>Time per image</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Push-ups</th><td>8</td><td>8</td><td>21 ms</td></tr>
+          <tr><th>Squats</th><td>5</td><td>5</td><td>52 ms</td></tr>
+          <tr><th>Biceps curls</th><td>6</td><td>6</td><td>46 ms</td></tr>
+          <tr><th>Shoulder press</th><td>4</td><td>4</td><td>21 ms</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">With MediaPipe, on a laptop processor. The time depends on the video resolution, not on the exercise.</p>
+    </section>
+
+    <!-- ===== CHOICES ===== -->
+    <section id="choices">
+      <h2>What I learned along the way</h2>
+      <div class="entry">
+        <h3>A flat image lies about angles</h3>
+        <p>On an artificial skeleton bent at 60 degrees and turned by 60 degrees, the flat image gives 41 degrees. The
+        3D measurement still gives 60.</p>
+      </div>
+      <div class="entry">
+        <h3>Do not give advice you cannot support</h3>
+        <p>On push-up depth, the two detectors disagreed by up to 48 degrees on the same video. So the system records the
+        depth, but gives no advice about it.</p>
+      </div>
+      <div class="entry">
+        <h3>A correct message can still be useless</h3>
+        <p>A fault seen on five images lasts 0.2 seconds: nobody can read it. The system waits until a fault lasts, then
+        keeps the message on screen long enough.</p>
+      </div>
+    </section>
+
+    <!-- ===== LIMITS ===== -->
+    <section id="limits">
+      <h2>Limits</h2>
+      <ul class="text">
+        <li>Four videos show that the counting works. They are not enough to validate the form advice, which is a first estimate.</li>
+        <li>The person should be filmed from the side. A front view is detected and reported.</li>
+        <li>Someone who only does half repetitions will have them counted.</li>
+        <li>The web version is too slow for live use. It is meant for analysing a recorded video.</li>
+      </ul>
+    </section>
+
+    <!-- ===== TOOLS ===== -->
+    <section id="tools">
+      <h2>Tools</h2>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">MediaPipe</span>
+        <span class="chip">YOLOv8</span>
+        <span class="chip">OpenCV</span>
+        <span class="chip">Streamlit</span>
+        <span class="chip">pytest</span>
+      </div>
+      <p class="links space"><a href="../index.html#projects">Back to all projects</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Aymane Snoussi</div>
+  </footer>
+
+</body>
+</html>

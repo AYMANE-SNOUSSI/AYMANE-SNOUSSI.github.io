@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver drowsiness detection — Aymane Snoussi</title>
+  <meta name="description" content="Real-time driver drowsiness detection from one camera, on a laptop without a graphics card, based on how long the eyes stay closed.">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="project-header">
+    <div class="container">
+      <h1>Driver drowsiness detection</h1>
+      <p class="headline">One camera, real time, on a laptop processor. What matters is how long the eyes stay closed.</p>
+      <div class="buttons">
+        <a class="button primary" href="https://github.com/AYMANE-SNOUSSI/driver-drowsiness-detection">Code and videos <span class="icon out" aria-hidden="true">↗&#xFE0E;</span></a>
+      </div>
+      <p class="muted">Technical demonstration, not a certified safety system.</p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="../index.html#projects">← All projects</a>
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#choices">Choices</a>
+      <a href="#limits">Limits</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ===== PROBLEM ===== -->
+    <section id="problem">
+      <h2>The problem</h2>
+      <div class="text">
+        <p>In a single image, a normal blink and a driver falling asleep look the same: closed eyes. A blink lasts
+        0.1 to 0.4 seconds. Beyond 0.5 seconds, it is a microsleep.</p>
+        <p>So detecting closed eyes is not enough. My system measures how long they stay closed, then decides.</p>
+      </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Film</strong> One ordinary camera faces the driver.</li>
+        <li><strong>Detect</strong> MediaPipe or YOLOv8 finds the eyes and mouth in each image.</li>
+        <li><strong>Measure</strong> The system times each eye closure and each yawn.</li>
+        <li><strong>Decide</strong> It chooses between awake, warning and drowsy.</li>
+        <li><strong>Alert</strong> A soft sound first, then a firmer one asking the driver to pull over.</li>
+      </ol>
+      <p class="text">The decision part does not depend on the detector. This let me compare two detectors on the same
+      videos, with the same rules.</p>
+    </section>
+
+    <!-- ===== RESULTS ===== -->
+    <section id="results">
+      <h2>Results</h2>
+      <div class="stats">
+        <p class="stat"><strong>3 / 3</strong> test videos judged correctly</p>
+        <p class="stat"><strong>0</strong> alerts during 54 seconds with an alert driver</p>
+        <p class="stat"><strong>10–23 ms</strong> per image with MediaPipe, on a laptop processor</p>
+        <p class="stat"><strong>0.866</strong> detection score (mAP@50) of my final YOLOv8 model</p>
+      </div>
+
+      <h3 class="space">The two detectors compared</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>MediaPipe</th><th>YOLOv8n</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Time per image</th><td>10–23 ms</td><td>58–110 ms</td></tr>
+          <tr><th>Real time at 25 images/s</th><td>Yes</td><td>No</td></tr>
+          <tr><th>Face lost, night video</th><td>0% of images</td><td>51% of images</td></tr>
+          <tr><th>Training images needed</th><td>None</td><td>4,163</td></tr>
+          <tr><th>Can be retrained</th><td>No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Measured on an Intel i5-8350U processor. The 0% for MediaPipe was reached after fixing its calibration.</p>
+    </section>
+
+    <!-- ===== CHOICES ===== -->
+    <section id="choices">
+      <h2>What I learned along the way</h2>
+      <div class="entry">
+        <h3>The data was the problem, not the model</h3>
+        <p>My first model was poor (score of 0.514). The public dataset mixed 11 classes that contradicted each other:
+        two labels with the same meaning covered areas ten times different in size. I cleaned it down to 3 clear
+        classes and split the images again.</p>
+      </div>
+      <div class="entry">
+        <h3>A yawn cannot be seen in one image</h3>
+        <p>In a still image, a yawn is just an open mouth. I removed the “yawn” class and measured how long the mouth
+        stays open instead. The score for “open mouth” went from 0.377 to 0.835.</p>
+      </div>
+      <div class="entry">
+        <h3>A usual optimisation did not help, and I kept the result</h3>
+        <p>I exported the model to ONNX and OpenVINO to make it faster. The detections stayed almost identical
+        (98.2% matched), but there was no real speed gain on this processor.</p>
+      </div>
+      <div class="entry">
+        <h3>A speed test can be wrong</h3>
+        <p>An early test showed OpenVINO 1.6 times faster. This was false: the laptop was heating up and slowing down
+        whichever version ran last. I now test each version separately and stop if the machine's speed changes.</p>
+      </div>
+    </section>
+
+    <!-- ===== LIMITS ===== -->
+    <section id="limits">
+      <h2>Limits</h2>
+      <ul class="text">
+        <li>Three videos are a first check, not a full evaluation. The next step is a reference dataset.</li>
+        <li>The 0.866 score cannot be compared directly with the first 0.514: fewer classes make the task easier.</li>
+        <li>The system assumes the driver is awake when it starts.</li>
+        <li>An ordinary camera does not work in the dark or through sunglasses. Real systems use infrared.</li>
+        <li>It has not been tested on an embedded device yet.</li>
+      </ul>
+    </section>
+
+    <!-- ===== TOOLS ===== -->
+    <section id="tools">
+      <h2>Tools</h2>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">PyTorch</span>
+        <span class="chip">YOLOv8</span>
+        <span class="chip">MediaPipe</span>
+        <span class="chip">OpenCV</span>
+        <span class="chip">ONNX Runtime</span>
+        <span class="chip">OpenVINO</span>
+      </div>
+      <p class="links space"><a href="../index.html#projects">Back to all projects</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Aymane Snoussi</div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network intrusion detection — Aymane Snoussi</title>
+  <meta name="description" content="Why 99.9% accuracy says little about an intrusion detector: tested on unseen attacks, explained with SHAP and served with FastAPI and Docker.">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="project-header">
+    <div class="container">
+      <h1>Network intrusion detection</h1>
+      <p class="headline">The same model scores 99.9% or 77.8%. It depends on how you test it.</p>
+      <div class="buttons">
+        <a class="button primary" href="https://github.com/AYMANE-SNOUSSI/network-intrusion-detection">See the code <span class="icon out" aria-hidden="true">↗&#xFE0E;</span></a>
+      </div>
+      <p class="muted">Complete rebuild, on public data, of a topic I first worked on during an internship.</p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="../index.html#projects">← All projects</a>
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#choices">Choices</a>
+      <a href="#limits">Limits</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ===== PROBLEM ===== -->
+    <section id="problem">
+      <h2>The problem</h2>
+      <div class="text">
+        <p>The goal is to classify each network connection as normal or as an attack. On paper it looks easy: my model
+        reaches 99.9% accuracy when it is tested on connections similar to those it learned from.</p>
+        <p>But real attackers change their methods. So I also tested it on the official test file of the NSL-KDD
+        dataset, which contains 17 types of attacks the model has never seen.</p>
+      </div>
+      <div class="stats">
+        <p class="stat"><strong>99.9%</strong> accuracy on data similar to the training data</p>
+        <p class="stat"><strong>77.8%</strong> accuracy on the official test file</p>
+        <p class="stat"><strong>63.1%</strong> of attacks caught on that file</p>
+        <p class="stat"><strong>29.3%</strong> of never-seen attack types caught</p>
+      </div>
+      <p class="muted">Same RandomForest model for the four numbers, single run.</p>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Receive</strong> The service gets the 41 values that describe one connection.</li>
+        <li><strong>Check</strong> A missing or impossible value is refused, with the name of the field.</li>
+        <li><strong>Predict</strong> The model gives a probability of attack.</li>
+        <li><strong>Decide</strong> Above a chosen threshold, it raises an alert.</li>
+        <li><strong>Explain</strong> SHAP shows which values weighed most in the decision.</li>
+      </ol>
+      <p class="text">The service is built with FastAPI and packaged with Docker. On every code update, GitHub Actions
+      runs 20 tests, rebuilds the image, starts it and calls it.</p>
+    </section>
+
+    <!-- ===== RESULTS ===== -->
+    <section id="results">
+      <h2>Results</h2>
+      <h3>Does another model solve the problem?</h3>
+      <table>
+        <thead>
+          <tr><th>Model, on the official test</th><th>Accuracy</th><th>Attacks caught</th><th>Never-seen types caught</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Always answer “normal”</th><td>43.1%</td><td>0%</td><td>0%</td></tr>
+          <tr><th>Logistic regression</th><td>74.5%</td><td>60.9%</td><td>25.5%</td></tr>
+          <tr><th>RandomForest</th><td>77.4%</td><td>62.3%</td><td>27.4%</td></tr>
+          <tr><th>Gradient boosting</th><td>79.8%</td><td>66.7%</td><td>40.7%</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">RandomForest and gradient boosting: average of 3 runs.</p>
+      <p class="text space">Gradient boosting is clearly better on new attacks, but no model solves the problem: the best
+      one still misses a third of the attacks.</p>
+
+      <h3 class="space">Why some attacks are never caught</h3>
+      <p class="text">The model misses all 1,231 password-guessing attacks of the test file. In training, it saw only
+      53 examples, all on the same service. In the test, most target another one. The attack has the same name, but the
+      traffic looks different.</p>
+      <figure>
+        <img src="../images/intrusion-missed-passwords.png" width="1050" height="750" loading="lazy"
+          alt="SHAP chart for the 1,231 missed password-guessing attacks. Nine of the ten fields shown push towards normal, only dst_host_srv_count pushes towards attack.">
+        <figcaption>Chart produced by my code with SHAP. Blue pushes the decision towards “normal”, red towards “attack”.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== CHOICES ===== -->
+    <section id="choices">
+      <h2>What I learned along the way</h2>
+      <div class="entry">
+        <h3>A good score can hide a bad test</h3>
+        <p>My first version, made during the internship, was only tested on data similar to its training data. Rebuilding
+        it showed me why its good score meant little.</p>
+      </div>
+      <div class="entry">
+        <h3>An alert threshold does not stay valid</h3>
+        <p>I set the threshold for 1 false alert per 1,000 normal connections. On the official test, I got 26. In real
+        use, it must be adjusted again on live traffic.</p>
+      </div>
+      <div class="entry">
+        <h3>Rare attacks drown in false alerts</h3>
+        <p>With 50 attacks among 10,000 connections a day, only about 1 alert in 10 would be real, even with a model that
+        looks precise on the test file.</p>
+      </div>
+      <div class="entry">
+        <h3>Refusing is better than guessing</h3>
+        <p>The first version replaced missing values with zeros and always gave an answer. The new one refuses incomplete
+        data and says what is wrong.</p>
+      </div>
+    </section>
+
+    <!-- ===== LIMITS ===== -->
+    <section id="limits">
+      <h2>Limits</h2>
+      <ul class="text">
+        <li>The dataset is based on simulated traffic from 1998. The lessons are about how to test a model, not about today's attacks.</li>
+        <li>This is a demonstration, not a product: it would not protect a real network.</li>
+        <li>Three runs per model are enough to see large differences, not small ones.</li>
+        <li>SHAP explains what the model uses, not what causes an attack.</li>
+      </ul>
+    </section>
+
+    <!-- ===== TOOLS ===== -->
+    <section id="tools">
+      <h2>Tools</h2>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">scikit-learn</span>
+        <span class="chip">SHAP</span>
+        <span class="chip">FastAPI</span>
+        <span class="chip">Docker</span>
+        <span class="chip">pytest</span>
+        <span class="chip">GitHub Actions</span>
+      </div>
+      <p class="links space"><a href="../index.html#projects">Back to all projects</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Aymane Snoussi</div>
+  </footer>
+
+</body>
+</html>

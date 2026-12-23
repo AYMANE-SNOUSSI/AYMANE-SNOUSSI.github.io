@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aymane Snoussi — AI Engineer</title>
+  <meta name="description" content="Aymane Snoussi, AI Engineer in Caen, France: generative AI, AI agents and computer vision.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="container">
+      <h1><span class="frame">Aymane Snoussi</span></h1>
+      <p class="headline">AI Engineer — <span class="term">Generative AI</span>, <span class="term">AI agents</span> and <span class="term">computer vision</span></p>
+      <p class="muted">Caen, France · Available immediately · Driving licence (category B)</p>
+      <div class="buttons">
+        <!-- Put your CV in this folder and name it cv.pdf -->
+        <a class="button primary" href="cv.pdf">Download CV <span class="icon down" aria-hidden="true">↓</span></a>
+        <a class="button" href="https://github.com/AYMANE-SNOUSSI">GitHub <span class="icon out" aria-hidden="true">↗&#xFE0E;</span></a>
+        <a class="button" href="https://www.linkedin.com/in/aymane-snoussi">LinkedIn <span class="icon out" aria-hidden="true">↗&#xFE0E;</span></a>
+        <a class="button" href="mailto:aymansnoussi68@gmail.com">Email <span class="icon" aria-hidden="true">@</span></a>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#education">Education</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ===== ABOUT ===== -->
+    <section id="about">
+      <h2>About</h2>
+      <p>I am a recent AI graduate (MSc 2026) based in Caen, working on generative AI, AI agents and computer vision.
+      I started in embedded electronics in Kénitra, Morocco, then studied AI and data engineering,
+      and came to France in 2025 for a double Master's degree with the University of Poitiers.
+      I recently completed a 6-month research internship at GREYC (CNRS) on adversarial attacks against
+      deepfake detectors, and I build projects such as question answering over research papers and
+      multi-agent assistants. I am looking for an AI Engineer position or a CIFRE industrial PhD.</p>
+    </section>
+
+    <!-- ===== PROJECTS ===== -->
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="cards">
+
+      <article class="card">
+        <h3>Question answering over research papers (RAG)</h3>
+        <p><strong>Problem:</strong> without sources, a language model can give references that look plausible but are wrong.</p>
+        <p><strong>What I did:</strong> an assistant over 44 arXiv papers on adversarial attacks. Each answer cites
+        the paper and page, and it says so when the answer is not in the papers. FastAPI, Docker, CI, and a move
+        to ChromaDB.</p>
+        <p><strong>Results:</strong> on 30 questions checked against the papers, 5/5 trap questions refused and 19/25 correct, cited answers.</p>
+        <p class="limits"><strong>Limits:</strong> small evaluation set (questions from 4 of the 44 papers), free Gemini API quota,
+        and the demo goes to sleep when unused.</p>
+        <p class="tech">Python · ChromaDB · Gemini · FastAPI · Streamlit · Docker · GitHub Actions</p>
+        <p class="links">
+          <a href="projets/rag.html">Read more</a>
+          <a href="https://adversarial-attacks-rag.streamlit.app/">Live demo</a>
+          <a href="https://github.com/AYMANE-SNOUSSI/adversarial-attacks-rag">Code</a>
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Personal multi-agent assistant</h3>
+        <p><strong>Problem:</strong> managing calendar, emails and job applications from one chat, without letting the AI change data on its own.</p>
+        <p><strong>What I did:</strong> in n8n, an orchestrator passes each request to the right agent. It works by text
+        or voice on Telegram, and every change to the calendar or tracker waits for my approval.</p>
+        <p><strong>Results:</strong> on 15 test cases, 14 requests sent to the right agent and no invented information;
+        12/15 answers correct and useful.</p>
+        <p class="limits"><strong>Limits:</strong> small test set, and slow answers on the free Gemini API (median 23.9 s for read-only requests).</p>
+        <p class="tech">n8n · Gemini · Telegram · Google Calendar, Gmail and Sheets</p>
+        <p class="links">
+          <a href="projets/agents.html">Read more</a>
+          <a href="https://github.com/AYMANE-SNOUSSI/personal-ai-agent-n8n">Code</a>
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Automated job search assistant</h3>
+        <p><strong>Problem:</strong> job alerts are time-consuming to sort and to follow up.</p>
+        <p><strong>What I did:</strong> a workflow that reads job alerts in Gmail, sorts them with a language model and
+        sends them with an “I applied” button that records the application in Google Sheets.
+        n8n is self-hosted with Docker.</p>
+        <p class="tech">n8n · LLM · Gmail · Google Sheets · Docker</p>
+      </article>
+
+      <article class="card">
+        <h3>Driver drowsiness detection</h3>
+        <p><strong>Problem:</strong> one image with closed eyes cannot tell a blink from the driver falling asleep.</p>
+        <p><strong>What I did:</strong> cleaned the image dataset (11 inconsistent classes into 3, new train/validation/test
+        split), added a layer that looks at how long the eyes stay closed, and compared YOLOv8 with MediaPipe.</p>
+        <p><strong>Results:</strong> detection score (mAP@50) of 0.866 for the final YOLOv8 model. On a laptop CPU,
+        MediaPipe takes 10–23 ms per frame against 58–110 ms for YOLOv8. Exporting to ONNX and OpenVINO gave no real speed gain.</p>
+        <p class="limits"><strong>Limits:</strong> checked on three video clips only; not a certified safety system.</p>
+        <p class="tech">Python · YOLOv8 · MediaPipe · OpenCV · ONNX · OpenVINO</p>
+        <p class="links">
+          <a href="projets/drowsiness.html">Read more</a>
+          <a href="https://github.com/AYMANE-SNOUSSI/driver-drowsiness-detection">Code</a>
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Network intrusion detection</h3>
+        <p><strong>Problem:</strong> a very high score in a notebook says little about how a detector behaves in real use.</p>
+        <p><strong>What I did:</strong> compared several models on attacks never seen in training, studied the alert
+        threshold, explained alerts with SHAP, and packaged the model as a tested FastAPI service with Docker and CI.</p>
+        <p><strong>Results:</strong> the same model scores 99.9% accuracy on a random split but 77.8% on the official
+        test file. The best model catches about 41% of never-seen attack types.</p>
+        <p class="limits"><strong>Limits:</strong> public dataset based on simulated 1998 traffic.</p>
+        <p class="tech">Python · scikit-learn · SHAP · FastAPI · Docker · pytest · GitHub Actions</p>
+        <p class="links">
+          <a href="projets/intrusion.html">Read more</a>
+          <a href="https://github.com/AYMANE-SNOUSSI/network-intrusion-detection">Code</a>
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>AI personal trainer (pose estimation)</h3>
+        <p><strong>Problem:</strong> fixed joint angles stop working when the person or the camera position changes.</p>
+        <p><strong>What I did:</strong> an app that counts repetitions and checks form from a single camera, learning
+        each person's own range of movement.</p>
+        <p><strong>Results:</strong> 23 of 23 repetitions counted correctly on four clips (push-ups, squats, curls, shoulder press).</p>
+        <p class="limits"><strong>Limits:</strong> four clips only; the form checks are first estimates.</p>
+        <p class="tech">Python · MediaPipe · YOLOv8 · Streamlit · pytest</p>
+        <p class="links">
+          <a href="projets/trainer.html">Read more</a>
+          <a href="https://github.com/AYMANE-SNOUSSI/ai-personal-trainer">Code</a>
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>MRI visualisation software to support diagnosis</h3>
+        <p>Team project (4 people) with the I3M laboratory (CNRS): 2D and 3D visualisation of brain MRI and an AI module
+        to help diagnose Alzheimer's disease. Built with an agile method and delivered to the university hospital (CHU).</p>
+        <p class="tech">Private repository (team project)</p>
+      </article>
+
+      <article class="card">
+        <h3>3D reconstruction from stereo images</h3>
+        <p>Master's project: reprojection matrix from camera calibration, disparity map (SGBM) and coloured 3D point cloud.</p>
+        <p class="tech">OpenCV · Open3D</p>
+      </article>
+
+      <article class="card">
+        <h3>8-bit processor in VHDL on FPGA</h3>
+        <p>Final project of my electronics diploma, in a team of 3 (EST Kénitra, April 2023). We designed an 8-bit RISC
+        processor (program counter, 8-instruction memory, 4 registers, arithmetic and logic unit, control unit),
+        simulated it, then ran it on an FPGA board.</p>
+        <p>The clock was too fast to read the results on the LEDs, so we added a clock divider to show each computed value.</p>
+        <p class="tech">VHDL · FPGA</p>
+      </article>
+      </div>
+    </section>
+
+    <!-- ===== EXPERIENCE (most recent first) ===== -->
+    <section id="experience">
+      <h2>Internships</h2>
+
+      <div class="entry">
+        <h3>Research intern — GREYC (CNRS), SAFE team, Caen</h3>
+        <p class="muted">April – September 2026 · 6 months</p>
+        <ul>
+          <li>Topic: can an almost invisible pattern added to an image fool deepfake detectors?</li>
+          <li>Led this research topic on my own: reproduced a published method, then improved it step by step,
+          checking each idea on models it had never seen.</li>
+          <li>The reference detector now recognises almost none of the fake faces. I also tested defences;
+          a paper is in preparation with my supervisors.</li>
+          <li>PyTorch on a multi-GPU Linux server.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>Data science intern — Agence Judiciaire du Royaume, Rabat</h3>
+        <p class="muted">August – September 2024</p>
+        <ul>
+          <li>The agency wanted to know which of its computers had been compromised by a network attack.</li>
+          <li>Built a model that classifies each network connection as normal or attack, keeping the most useful
+          variables, with a SHAP explanation for each alert and a small web app.</li>
+          <li>Ran a few meetings to explain AI in simple terms to the staff.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>Introductory intern — MTA Maroc, Kénitra</h3>
+        <p class="muted">27 June – 27 July 2022 · 1 month</p>
+        <ul>
+          <li>MTA is an Italian group making electronic and electromechanical car components.</li>
+          <li>Studied the semi-automatic assembly machine of the UDB, a fuse box containing a circuit board.</li>
+          <li>Described each operation of the line with a SIPOC diagram, from screw insertion to the final electrical test.</li>
+          <li>Listed the error-proofing (poka-yoke) quality sensors used at each step.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== EDUCATION ===== -->
+    <section id="education">
+      <h2>Education</h2>
+
+      <div class="entry">
+        <h3>Double Master's degree</h3>
+        <p class="muted">2024 – 2026</p>
+        <ul>
+          <li>Master's in Signal and Image Processing, Smart IoT, EUR TACTIC — University of Poitiers</li>
+          <li>Master's in Artificial Intelligence and Connected Objects — Ibn Tofail University, Kénitra, Morocco</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>Bachelor's in AI and Data Engineering</h3>
+        <p class="muted">2023 – 2024 · Ibn Tofail University, Kénitra</p>
+      </div>
+
+      <div class="entry">
+        <h3>Two-year technology diploma (DUT) in Embedded Electronics for Automotive</h3>
+        <p class="muted">2021 – 2023 · EST Kénitra</p>
+      </div>
+    </section>
+
+    <!-- ===== SKILLS ===== -->
+    <section id="skills">
+      <h2>Skills</h2>
+      <dl>
+        <dt>Generative AI and agents</dt>
+        <dd>
+          <span class="chip">LLM APIs (Gemini)</span>
+          <span class="chip">prompting</span>
+          <span class="chip">RAG</span>
+          <span class="chip">embeddings</span>
+          <span class="chip">ChromaDB</span>
+          <span class="chip">n8n</span>
+          <span class="chip">multi-agent orchestration</span>
+          <span class="chip">tool calling</span>
+          <span class="chip">human approval</span>
+          <span class="chip">agent evaluation</span>
+        </dd>
+
+        <dt>Vision and deep learning</dt>
+        <dd>
+          <span class="chip">PyTorch</span>
+          <span class="chip">CNNs (ResNet, VGG, DenseNet, Xception)</span>
+          <span class="chip">YOLOv8</span>
+          <span class="chip">MediaPipe</span>
+          <span class="chip">OpenCV</span>
+          <span class="chip">adversarial attacks</span>
+          <span class="chip">Stable Diffusion (diffusers)</span>
+          <span class="chip">multi-GPU training</span>
+        </dd>
+
+        <dt>Development</dt>
+        <dd>
+          <span class="chip">Python</span>
+          <span class="chip">FastAPI</span>
+          <span class="chip">Docker</span>
+          <span class="chip">pytest</span>
+          <span class="chip">GitHub Actions (CI)</span>
+          <span class="chip">Streamlit</span>
+          <span class="chip">Git</span>
+          <span class="chip">Linux</span>
+          <span class="chip">AI-assisted coding (Claude, Claude Code)</span>
+        </dd>
+
+        <dt>Machine learning</dt>
+        <dd>
+          <span class="chip">scikit-learn</span>
+          <span class="chip">pandas</span>
+          <span class="chip">NumPy</span>
+          <span class="chip">SHAP</span>
+        </dd>
+
+        <dt>Languages</dt>
+        <dd>
+          <span class="chip">French (fluent)</span>
+          <span class="chip">English (B2, professional)</span>
+          <span class="chip">Arabic (native)</span>
+        </dd>
+      </dl>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:aymansnoussi68@gmail.com">aymansnoussi68@gmail.com</a></p>
+      <p><a href="https://github.com/AYMANE-SNOUSSI">GitHub</a> ·
+         <a href="https://www.linkedin.com/in/aymane-snoussi">LinkedIn</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Aymane Snoussi</div>
+  </footer>
+
+</body>
+</html>

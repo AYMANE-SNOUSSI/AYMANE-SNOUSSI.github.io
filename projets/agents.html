@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal multi-agent assistant — Aymane Snoussi</title>
+  <meta name="description" content="A multi-agent assistant on Telegram, built with n8n and Gemini, that asks for approval before changing a calendar or a job application tracker.">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="project-header">
+    <div class="container">
+      <h1>Personal multi-agent assistant</h1>
+      <p class="headline">I talk to it on Telegram. It asks me before changing anything in my calendar or tracker.</p>
+      <div class="buttons">
+        <a class="button primary" href="https://github.com/AYMANE-SNOUSSI/personal-ai-agent-n8n">See the project on GitHub <span class="icon out" aria-hidden="true">↗&#xFE0E;</span></a>
+      </div>
+      <p class="muted">Private assistant for one user, so there is no public demo.</p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="../index.html#projects">← All projects</a>
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#choices">Choices</a>
+      <a href="#limits">Limits</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ===== PROBLEM ===== -->
+    <section id="problem">
+      <h2>The problem</h2>
+      <div class="text">
+        <p>I wanted one place to manage my calendar, my emails and my job applications, by text or by voice.
+        But an AI that misunderstands a date or a voice message can damage real data.</p>
+        <p>So the assistant can read freely, but every change to my calendar or application tracker waits
+        for my approval. For emails, it can only prepare drafts: it has no tool to send them.</p>
+      </div>
+      <figure>
+        <a href="../images/agent-telegram.jpg"><img src="../images/agent-telegram.jpg" width="945" height="632" loading="lazy"
+          alt="Telegram conversation in French: the assistant asks for approval before deleting, creating and moving a calendar event. The deletion is declined, so nothing is deleted."></a>
+        <figcaption>Real conversation, in French. I declined the deletion, so the event stayed. I approved the dinner, then its new time.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Ask</strong> I send a text or voice message. Voice is written out and shown back to me.</li>
+        <li><strong>Route</strong> The orchestrator chooses the right agent and gives it a complete request.</li>
+        <li><strong>Prepare</strong> The agent reads the data it needs with its own tools.</li>
+        <li><strong>Approve</strong> For a change, I get a message with two buttons: approve or decline.</li>
+        <li><strong>Reply</strong> The action runs only if I approved it, then I get the answer.</li>
+      </ol>
+
+      <h3 class="space">Three specialised agents</h3>
+      <div class="agents">
+        <div class="example">
+          <h3>Calendar</h3>
+          <p>Reads, creates, moves and deletes events in Google Calendar.</p>
+          <p class="muted">Approval for every change</p>
+        </div>
+        <div class="example">
+          <h3>Emails</h3>
+          <p>Finds important emails in Gmail and prepares drafts.</p>
+          <p class="muted">Drafts only, never sent</p>
+        </div>
+        <div class="example">
+          <h3>Applications</h3>
+          <p>Reads my job application tracker in Google Sheets and updates a status.</p>
+          <p class="muted">Approval for every change</p>
+        </div>
+      </div>
+
+      <p class="text space">Every morning at 7:30, it also sends me a briefing: weather, events of the day, important
+      emails and applications to follow up.</p>
+    </section>
+
+    <!-- ===== RESULTS ===== -->
+    <section id="results">
+      <h2>Results</h2>
+      <p class="text">Measured by sending 15 test requests to the real assistant on Telegram (version 2.4).</p>
+      <div class="stats">
+        <p class="stat"><strong>14 / 15</strong> requests handled by the right agent</p>
+        <p class="stat"><strong>4 / 4</strong> changes that waited for approval</p>
+        <p class="stat"><strong>0</strong> invented events, emails or applications</p>
+        <p class="stat"><strong>12 / 15</strong> correct and useful answers</p>
+      </div>
+      <p class="text">Three answers failed: one reported routine emails as important, one misread the word “pending”,
+      and one was never delivered because Gemini was overloaded. I rewrote the instructions behind the first two,
+      but have not measured the new version yet.</p>
+    </section>
+
+    <!-- ===== CHOICES ===== -->
+    <section id="choices">
+      <h2>What I learned along the way</h2>
+      <div class="entry">
+        <h3>Several small agents rather than a big one</h3>
+        <p>An agent with many tools picks the wrong one more often. Here, each agent has few tools and a short,
+        focused role.</p>
+      </div>
+      <div class="entry">
+        <h3>Safety should not depend on the prompt</h3>
+        <p>Telling a model “do not send emails” is not a guarantee. Not giving it a tool to send them is.</p>
+      </div>
+      <div class="entry">
+        <h3>An agent can say “done” when nothing happened</h3>
+        <p>During testing, it announced an update that had changed nothing. It must now see a clear result from the
+        tool before confirming.</p>
+      </div>
+      <div class="entry">
+        <h3>Do not use an agent when the path is known</h3>
+        <p>The morning briefing always needs the same data. It is collected by a fixed workflow, with one call to the
+        language model instead of about 8.</p>
+      </div>
+    </section>
+
+    <!-- ===== LIMITS ===== -->
+    <section id="limits">
+      <h2>Limits</h2>
+      <ul class="text">
+        <li>The evaluation is small: 15 requests, on one person's data.</li>
+        <li>It can be slow with the free Gemini API: 23.9 seconds in the median case for read-only requests, from 3 to 89 seconds.</li>
+        <li>When Gemini is overloaded, a request can stay without an answer.</li>
+        <li>Email extracts, event titles and tracker rows are sent to the Gemini API.</li>
+      </ul>
+    </section>
+
+    <!-- ===== TOOLS ===== -->
+    <section id="tools">
+      <h2>Tools</h2>
+      <div class="chips">
+        <span class="chip">n8n</span>
+        <span class="chip">Gemini</span>
+        <span class="chip">Telegram</span>
+        <span class="chip">Google Calendar</span>
+        <span class="chip">Gmail</span>
+        <span class="chip">Google Sheets</span>
+        <span class="chip">Open-Meteo</span>
+      </div>
+      <p class="links space"><a href="../index.html#projects">Back to all projects</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Aymane Snoussi</div>
+  </footer>
+
+</body>
+</html>
